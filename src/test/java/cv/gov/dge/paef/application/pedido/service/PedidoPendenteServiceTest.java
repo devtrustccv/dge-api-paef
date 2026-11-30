@@ -18,6 +18,36 @@ class PedidoPendenteServiceTest {
     private final BigDecimal nif = new BigDecimal("123456789");
 
     @Test
+    void deletesPendingRequestOnlyForResolvedEntity() {
+        var entidade = new EntidadeEntity();
+        entidade.setId("entidade-1");
+        when(entidades.findByNif(nif)).thenReturn(Optional.of(entidade));
+        when(pedidos.eliminarPendente(42, "entidade-1")).thenReturn(1);
+
+        assertTrue(service.eliminar(42, nif).isSuccess());
+        verify(pedidos).eliminarPendente(42, "entidade-1");
+        verifyNoMoreInteractions(pedidos);
+    }
+
+    @Test
+    void unknownEntityDoesNotDeleteRequests() {
+        when(entidades.findByNif(nif)).thenReturn(Optional.empty());
+        assertFalse(service.eliminar(42, nif).isSuccess());
+        verifyNoInteractions(pedidos);
+    }
+
+    @Test
+    void missingOrIneligibleRequestReturnsFailure() {
+        var entidade = new EntidadeEntity();
+        entidade.setId("entidade-1");
+        when(entidades.findByNif(nif)).thenReturn(Optional.of(entidade));
+        when(pedidos.eliminarPendente(42, "entidade-1")).thenReturn(0);
+
+        assertFalse(service.eliminar(42, nif).isSuccess());
+        verify(pedidos).eliminarPendente(42, "entidade-1");
+    }
+
+    @Test
     void resolvesEntityAndQueriesOnlyItsPendingRequests() {
         var entidade = new EntidadeEntity();
         entidade.setId("entidade-1");

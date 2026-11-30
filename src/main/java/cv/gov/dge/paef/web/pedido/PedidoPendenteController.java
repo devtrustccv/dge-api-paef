@@ -19,6 +19,13 @@ public class PedidoPendenteController {
         this.service = service;
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<EnvelopeData<ApiResponse<Void>>> eliminar(
+            @PathVariable("id") @Positive Integer id,
+            @RequestParam("nif_entidade") @Positive BigDecimal nifEntidade) {
+        return ResponseEntity.ok(new EnvelopeData<>(service.eliminar(id, nifEntidade)));
+    }
+
     @GetMapping
     public ResponseEntity<EnvelopeData<ApiResponse<List<PedidoPendenteListItemDTO>>>> listar(
             @RequestParam("nif_entidade") @Positive BigDecimal nifEntidade) {
