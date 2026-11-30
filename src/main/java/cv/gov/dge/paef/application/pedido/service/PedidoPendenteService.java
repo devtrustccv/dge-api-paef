@@ -20,6 +20,18 @@ public class PedidoPendenteService {
         this.pedidos = pedidos;
     }
 
+    @Transactional
+    public ApiResponse<Void> eliminar(Integer id, BigDecimal nifEntidade) {
+        var entidade = entidades.findByNif(nifEntidade);
+        if (entidade.isEmpty()) {
+            return ApiResponse.fail("Entidade não encontrada para o NIF informado", null);
+        }
+        if (pedidos.eliminarPendente(id, entidade.get().getId()) == 0) {
+            return ApiResponse.fail("Pedido pendente não encontrado para a entidade informada", null);
+        }
+        return ApiResponse.ok("Pedido pendente eliminado com sucesso", null);
+    }
+
     public ApiResponse<List<PedidoPendenteListItemDTO>> listar(BigDecimal nifEntidade) {
         var entidade = entidades.findByNif(nifEntidade);
         if (entidade.isEmpty()) {
