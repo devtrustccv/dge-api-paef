@@ -58,6 +58,7 @@ class NotificacaoCreateServiceTest {
         assertEquals("etapa-1", saved.getValue().getIdPaginaEtapa());
         assertNotNull(saved.getValue().getDataRegistro());
         assertNull(saved.getValue().getDataEnvio());
+        assertEquals("NOT_ENV", saved.getValue().getEstado());
         assertEquals(2, response.totalDestinatarios());
         var event = org.mockito.ArgumentCaptor.forClass(NotificacaoCriadaEvent.class);
         verify(events).publishEvent(event.capture());

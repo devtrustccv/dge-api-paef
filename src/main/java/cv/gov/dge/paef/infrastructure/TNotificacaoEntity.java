@@ -47,6 +47,9 @@ public class TNotificacaoEntity {
     @Column(name = "data_envio")
     private LocalDateTime dataEnvio;
 
+    @Column(name = "estado")
+    private String estado;
+
     @Column(name = "email")
     private String email;
 
