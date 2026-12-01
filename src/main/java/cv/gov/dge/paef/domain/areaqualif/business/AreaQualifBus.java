@@ -26,6 +26,7 @@ public interface AreaQualifBus {
     AreaQualifEntity markAsRvcc(AreaQualifDTO dto);
     Optional<AreaQualifEntity> findBySiglaCodigoAndVersao(String siglaCodigo, String versao);
     RevogacaoResult revokeAndReplace(AreaQualifDTO dto);
+    RevogacaoResult revokeAndReplace(AreaQualifDTO dto, List<AreaQualifDTO> lote);
     AreaQualifEntity findOrCreateQualification(AreaQualifDTO dto);
     AreaQualifEntity findById(String id);
 }

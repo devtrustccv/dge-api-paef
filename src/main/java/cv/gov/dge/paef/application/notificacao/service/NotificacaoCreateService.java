@@ -65,6 +65,7 @@ public class NotificacaoCreateService {
         notificacao.setMensagem(dto.mensagem());
         notificacao.setDataRegistro(LocalDate.now());
         notificacao.setTipo("EMAIL");
+        notificacao.setEstado("NOT_ENV");
         notificacao.setIdAlvara(idAlvara);
         notificacao.setIdProcesso(optional(dto.idProcesso()));
         notificacao.setIdPaginaEtapa(optional(dto.idPaginaEtapa()));

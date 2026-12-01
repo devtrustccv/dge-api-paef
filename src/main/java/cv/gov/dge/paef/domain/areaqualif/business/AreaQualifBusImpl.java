@@ -125,6 +125,12 @@ public class AreaQualifBusImpl implements AreaQualifBus {
     @Override
     @Transactional
     public RevogacaoResult revokeAndReplace(AreaQualifDTO dto) {
+        return revokeAndReplace(dto, List.of());
+    }
+
+    @Override
+    @Transactional
+    public RevogacaoResult revokeAndReplace(AreaQualifDTO dto, List<AreaQualifDTO> lote) {
 
         AreaQualifEntity qualifRevogada = repo
                 .findBySiglaCodigoAndVersao(dto.getCodigoQualif(), dto.getVersao())
@@ -145,6 +151,7 @@ public class AreaQualifBusImpl implements AreaQualifBus {
 
         int inativadas = 0;
         int pendentesCriadas = 0;
+        int ativasCriadas = 0;
 
         // 3) inativar acreditações antigas
         for (FormacaoEntity formacao : formacoesAntigas) {
@@ -157,6 +164,11 @@ public class AreaQualifBusImpl implements AreaQualifBus {
 
         // 4) tratar novas qualificações
         List<AreaQualifDTO> novas = dto.getNovasQualificacoes();
+        boolean novaVersao = novas == null || novas.isEmpty();
+        if (novaVersao) {
+            AreaQualifDTO sucessora = findNextPublishedVersion(dto, qualifRevogada, lote);
+            novas = sucessora == null ? List.of() : List.of(sucessora);
+        }
 
         if (novas != null && !novas.isEmpty()) {
 
@@ -170,15 +182,17 @@ public class AreaQualifBusImpl implements AreaQualifBus {
             for (AreaQualifDTO novaDto : unicas.values()) {
 
                 // garantir que a nova qualificação existe
-                AreaQualifEntity novaQualif = findOrCreateQualification(novaDto);
+                AreaQualifEntity novaQualif = novaVersao
+                        ? repo.findBySelfIdCnqAndVersao(novaDto.getSelfId(), novaDto.getVersao())
+                            .orElseGet(() -> findOrCreateQualification(novaDto))
+                        : findOrCreateQualification(novaDto);
 
                 // para cada acreditação antiga, criar uma nova pendente
                 for (FormacaoEntity antiga : formacoesAntigas) {
 
-                    boolean jaExiste = formacaoRepository.existsByIdAlvaraAndIdQualificacaoAndDmEstado(
+                    boolean jaExiste = formacaoRepository.existsByIdAlvaraAndIdQualificacao(
                             antiga.getIdAlvara(),
-                            novaQualif.getId(),
-                            "A"
+                            novaQualif.getId()
                     );
 
                     if (jaExiste) {
@@ -207,16 +221,46 @@ public class AreaQualifBusImpl implements AreaQualifBus {
                     novaFormacao.setVersao(novaQualif.getVersao());
 
                     // campo de estado da acreditação
-                    novaFormacao.setDmEstado("PENDENTE");
+                    novaFormacao.setDmEstado(novaVersao ? "A" : "PENDENTE");
 
                     formacaoRepository.save(novaFormacao);
-                    pendentesCriadas++;
+                    if (novaVersao) ativasCriadas++;
+                    else pendentesCriadas++;
                 }
             }
         }
 
-        return new RevogacaoResult(true, inativadas, pendentesCriadas);
+        return new RevogacaoResult(true, inativadas, pendentesCriadas, ativasCriadas);
     }
+    private AreaQualifDTO findNextPublishedVersion(AreaQualifDTO dto,
+            AreaQualifEntity revogada, List<AreaQualifDTO> lote) {
+        String selfId = revogada.getSelfIdCnq();
+        if (selfId == null || selfId.isBlank()) selfId = dto.getSelfId();
+        if (selfId == null || selfId.isBlank() || dto.getVersao() == null
+                || !dto.getVersao().matches("V[0-9]+")) return null;
+        String versao = "V" + new java.math.BigInteger(dto.getVersao().substring(1))
+                .add(java.math.BigInteger.ONE);
+
+        AreaQualifDTO publicada = null;
+        for (AreaQualifDTO candidata : lote) {
+            if (selfId.equals(candidata.getSelfId()) && versao.equals(candidata.getVersao())) {
+                if (!"PUBLICADO".equals(candidata.getTipoIntegraca())) return null;
+                if (candidata.getCodigoQualif() != null) publicada = candidata;
+            }
+        }
+        if (publicada != null) return publicada;
+
+        AreaQualifEntity existente = repo.findBySelfIdCnqAndVersao(selfId, versao)
+                .filter(q -> "A".equals(q.getEstado())).orElse(null);
+        if (existente == null) return null;
+        AreaQualifDTO candidata = new AreaQualifDTO();
+        candidata.setCodigoQualif(existente.getSiglaCodigo());
+        candidata.setVersao(existente.getVersao());
+        candidata.setSelfId(existente.getSelfIdCnq());
+        candidata.setNivel(existente.getDmNivelArabico());
+        return candidata;
+    }
+
     public AreaQualifEntity findOrCreateQualification(AreaQualifDTO dto) {
         return repo.findBySiglaCodigoAndVersao(dto.getCodigoQualif(), dto.getVersao())
                 .orElseGet(() -> {

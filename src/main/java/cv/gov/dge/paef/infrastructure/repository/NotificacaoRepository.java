@@ -17,7 +17,7 @@ public interface NotificacaoRepository
         extends JpaRepository<TNotificacaoEntity, String>, JpaSpecificationExecutor<TNotificacaoEntity> {
     @Modifying
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    @Query("update TNotificacaoEntity n set n.dataEnvio = :dataEnvio where n.id = :id")
+    @Query("update TNotificacaoEntity n set n.dataEnvio = :dataEnvio, n.estado = 'ENV' where n.id = :id")
     int markEnviada(@Param("id") String id, @Param("dataEnvio") LocalDateTime dataEnvio);
 
 
