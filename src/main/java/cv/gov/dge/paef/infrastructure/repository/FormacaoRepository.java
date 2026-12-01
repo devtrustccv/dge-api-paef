@@ -15,6 +15,7 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface FormacaoRepository extends JpaRepository<FormacaoEntity, String> {
+    boolean existsByIdAlvaraAndIdQualificacao(String idAlvara, String idQualificacao);
     List<FormacaoEntity> findByIdAlvara(String idAlvara);
 
     @Query(value = """

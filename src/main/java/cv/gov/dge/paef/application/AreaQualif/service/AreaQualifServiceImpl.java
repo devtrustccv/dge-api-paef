@@ -92,6 +92,7 @@ public class AreaQualifServiceImpl implements AreaQualifService {
         int ignorados = 0;
         int acreditacoesInativadas = 0;
         int acreditacoesPendentesCriadas = 0;
+        int acreditacoesAtivasCriadas = 0;
 
         for (AreaQualifDTO dto : dtos) {
 
@@ -109,7 +110,7 @@ public class AreaQualifServiceImpl implements AreaQualifService {
 
             } else if ("REVOGADO".equals(dto.getTipoIntegraca())) {
 
-                RevogacaoResult result = bus.revokeAndReplace(dto);
+                RevogacaoResult result = bus.revokeAndReplace(dto, dtos);
 
                 if (result.qualificacaoRevogada()) {
                     revogados++;
@@ -118,6 +119,7 @@ public class AreaQualifServiceImpl implements AreaQualifService {
                 }
 
                 acreditacoesInativadas += result.acreditacoesInativadas();
+                acreditacoesAtivasCriadas += result.acreditacoesAtivasCriadas();
                 acreditacoesPendentesCriadas += result.acreditacoesPendentesCriadas();
 
             } else if ("RVCC".equals(dto.getTipoIntegraca())) {
@@ -137,7 +139,8 @@ public class AreaQualifServiceImpl implements AreaQualifService {
                 "ignorados", ignorados,
                 "acreditacoesInativadas", acreditacoesInativadas,
                 "acreditacoesPendentesCriadas", acreditacoesPendentesCriadas,
-                "total", dtos.size()
+                "total", dtos.size(),
+                "acreditacoesAtivasCriadas", acreditacoesAtivasCriadas
         );
     }
 

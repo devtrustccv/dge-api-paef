@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface AreaQualifRepository extends JpaRepository<AreaQualifEntity, String> {
+    Optional<AreaQualifEntity> findBySelfIdCnqAndVersao(String selfIdCnq, String versao);
     boolean existsBySiglaCodigo(String siglaCodigo);
 
     // Família: id_pai IS NULL e sigla_codigo = codigoFamilia
