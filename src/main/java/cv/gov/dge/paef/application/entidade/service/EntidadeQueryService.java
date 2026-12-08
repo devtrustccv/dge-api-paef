@@ -102,7 +102,7 @@ public class EntidadeQueryService {
                                 .nrAlvara(r.getNrAlvara())
                                 .idAlvara(r.getIdAlvara())
                                 .statusAlvara(r.getStatusAlvara())
-                                .flagCatalogo(r.getFlagCatalogo())
+                                .flagCatalogo("0")
                                 .situacao(r.getSituacao())
                                 .build()
                 );
