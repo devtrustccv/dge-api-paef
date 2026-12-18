@@ -1,6 +1,7 @@
 package cv.gov.dge.paef.application.AreaQualif.service;
 
 import cv.gov.dge.paef.application.AreaQualif.dto.AreaQualifDTO;
+import cv.gov.dge.paef.application.AreaQualif.dto.CheckAcreditacaoResponse;
 import cv.gov.dge.paef.domain.areaqualif.model.AreaQualif;
 import cv.gov.dge.paef.infrastructure.AreaQualifEntity;
 import cv.gov.dge.paef.infrastructure.repository.AreaQualifRepository;
@@ -19,5 +20,6 @@ public interface AreaQualifService {
    AreaQualif revoke(AreaQualifDTO dto);
     Map<String, Integer> processQualificacoes(List<AreaQualifDTO> dtos);
     List<OptionDTO> listQualificacoesByFamilia(String idFamilia);
+    CheckAcreditacaoResponse checkAcreditacao(String codigoQualif);
 
 }

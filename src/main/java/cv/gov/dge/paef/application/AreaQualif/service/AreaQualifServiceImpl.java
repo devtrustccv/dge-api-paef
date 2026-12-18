@@ -1,6 +1,7 @@
 package cv.gov.dge.paef.application.AreaQualif.service;
 
 import cv.gov.dge.paef.application.AreaQualif.dto.AreaQualifDTO;
+import cv.gov.dge.paef.application.AreaQualif.dto.CheckAcreditacaoResponse;
 import cv.gov.dge.paef.application.AreaQualif.dto.RevogacaoResult;
 import cv.gov.dge.paef.domain.areaqualif.business.AreaQualifBus;
 import cv.gov.dge.paef.domain.areaqualif.model.AreaQualif;
@@ -142,6 +143,13 @@ public class AreaQualifServiceImpl implements AreaQualifService {
                 "total", dtos.size(),
                 "acreditacoesAtivasCriadas", acreditacoesAtivasCriadas
         );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CheckAcreditacaoResponse checkAcreditacao(String codigoQualif) {
+        long quantidade = repo.countAcreditacoesBySiglaCodigo(codigoQualif);
+        return new CheckAcreditacaoResponse(quantidade > 0, quantidade);
     }
 
     @Override

@@ -33,6 +33,15 @@ public interface AreaQualifRepository extends JpaRepository<AreaQualifEntity, St
     }
     Optional<AreaQualifEntity> findBySiglaCodigoAndVersao(String siglaCodigo, String versao);
 
+    @Query("""
+        select count(f)
+        from FormacaoEntity f
+        where f.idQualificacao in (
+            select q.id from AreaQualifEntity q where q.siglaCodigo = :codigoQualif
+        )
+        """)
+    long countAcreditacoesBySiglaCodigo(@Param("codigoQualif") String codigoQualif);
+
     @Query(value = """
         select
           q.id as key,
